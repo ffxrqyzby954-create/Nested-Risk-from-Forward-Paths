@@ -1,0 +1,565 @@
+\documentclass[10pt]{amsart}
+\usepackage{amsmath,amssymb,mathtools,tikz}
+\usepackage[hidelinks]{hyperref}
+\definecolor{sea}{RGB}{15,78,153}
+\definecolor{rust}{RGB}{170,41,36}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\numberwithin{equation}{section}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\ES}{\operatorname{ES}}
+\newcommand{\law}{\mathcal L}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\risk}{\mathcal R}
+\newcommand{\U}{\mathcal U}
+\newcommand{\low}{\mathcal L_*}
+\title[How much can forward paths certify?]{How much can forward paths certify\\ about nested portfolio risk?}
+\author{Zhouding Liu}
+\date{Preliminary research draft, December 30, 2026}
+\subjclass[2020]{Primary 91G70, 90C15. Secondary 62G15, 62C20, 91G10}
+\keywords{Nested risk, expected shortfall, spectral risk measures, policy evaluation, SDDP, confidence bounds}
+\begin{document}
+\raggedbottom
+\begin{abstract}
+A risk manager observes independent histories and the loss of a
+fixed policy on each history. Conditional resampling is unavailable.
+For nested spectral risks we find the least upper bound determined
+by the loss distribution. It uses the quantile of a product of
+independent spectral weights. At every sample size, a random
+rearrangement of histories reduces the minimax problem for honest
+upper confidence bounds to a scalar experiment. For nested expected
+shortfall we compute the exact worst excess, attained by a binary
+loss. At a fixed product of tail probabilities, equal tail
+probabilities minimise this excess. With two stages and upper-half
+averages the unavoidable excess is $4-2\sqrt3$ on the unit loss scale.
+\end{abstract}
+\maketitle
+
+\section{What is observable?}
+A portfolio policy may be evaluated by simulating a price history
+and recording its terminal shortfall. Suppose the loss lies between
+zero and one, for example because of a contractual cap. A forward
+sample estimates its distribution. The risk committee, however,
+averages the worst outcomes conditionally at each date. Two policies
+can have the same terminal loss distribution and different nested
+risks. Does observing the price histories as well as the losses
+permit a uniformly tighter upper confidence bound?
+
+F\"ullner and Rebennack \cite[Section~22, item~2]{FR} identify the
+choice of interpretable risk measures admitting efficient upper
+bounds as an open issue in risk-averse stochastic dual dynamic
+programming (SDDP). We study one precise part of that question.
+The evaluation uses independent forward simulations, with no
+continuation oracle, no access to the policy code, and no regularity
+linking nearby histories. The policy must be fixed before validation.
+A bound for a feasible policy also bounds the optimum of a
+minimisation problem from above. Neither the choice of the investor's
+preferences nor the convergence of an SDDP algorithm is at issue here.
+
+Let $U=(U_1,\ldots,U_T)$ have independent uniform coordinates on
+$[0,1)$ with the coordinate filtration. A policy loss $X=f(U)$
+is an arbitrary Borel function into $[0,1]$. The coordinate model
+allows a continuous innovation at every date. Earlier costs may be
+included in the total loss by conditional cash invariance. For a law
+$F$ let $Q_F$ be its left quantile, and for a nonnegative nondecreasing
+Borel function $w$ of integral one put
+\[
+ \rho_w(F)=\int_0^1 Q_F(u)w(u)\,du .
+\]
+Large values are losses. These are spectral risk measures in the
+convention of \cite{Acerbi} with the loss sign. Fix deterministic
+weights $w_1,\ldots,w_T$. Start with $X_T=X$ and compute $X_{t-1}$
+by applying $\rho_{w_t}$ to the conditional law of $X_t$ given
+$U_1,\ldots,U_{t-1}$. Write $\risk(f)=X_0$. Our two endpoints are
+\begin{equation}\label{endpoints}
+ \U(F)=\sup_{\law(f(U))=F}\risk(f),\qquad
+ \low(F)=\inf_{\law(f(U))=F}\risk(f).
+\end{equation}
+We write $\law$ for distribution. We observe $n$ independent pairs
+$(U,f(U))$. For $0<\delta<1$ a possibly randomised statistic
+$B$ in $[0,1]$ is honest at error probability $\delta$ when
+\begin{equation}\label{honest}
+ \inf_f\PP_f\{B\ge\risk(f)\}\ge1-\delta.
+\end{equation}
+The supremum over policies is essential. Infinite observations
+identify the joint law including the conditional structure. The
+question is the performance guaranteed at each finite sample size.
+
+Let $w_a=(1/a)\ind_{(1-a,1)}$ for $0<a\le1$.
+Then $\ES_a=\rho_{w_a}$ averages the upper fraction $a$, splitting
+an atom if necessary. For a sequence $a=(a_1,\ldots,a_T)$ let
+$A=\prod_t a_t$. The following result summarises the consequences
+for this case.
+
+\begin{theorem}\label{headline}
+For nested expected shortfall define
+\begin{equation}\label{gap}
+ D(a)=\max\left\{\prod_{t=1}^T(1-q_t/a_t)^+
+       : 0\le q_t\le1,\quad\prod_{t=1}^T(1-q_t)=1-A\right\}.
+\end{equation}
+For every honest $B$ at every $n$ and every $\eta>0$, there exists
+a binary loss of probability $A$ such that
+\[
+ \PP_f\{B-\risk(f)\ge D(a)\}\ge1-\delta-\eta.
+\]
+Conversely there are honest bounds for which, uniformly over all
+losses, the excess is at most $D(a)+o(1)$ with probability tending
+to one. At fixed $A$, the minimum over the stage allocations is
+\begin{equation}\label{equal}
+ \min_{\prod a_t=A}D(a)
+  =\left(\frac{(1-A)^{1/T}-1+A^{1/T}}{A^{1/T}}\right)^T ,
+\end{equation}
+attained at $a_t=A^{1/T}$ for all $t$.
+\end{theorem}
+
+The product-level inequality $\risk(f)\le\ES_A(X)$ is classical.
+Xin and Shapiro \cite[Section~3]{XS} prove it by composition and
+give a mixture bound for comonotone risk measures.
+Iancu, Petrik and Subramanian \cite{IPS} obtain tight multiplicative
+comparisons on scenario trees, including a product condition and
+a square-root allocation for a two-stage approximation problem.
+Shapiro \cite{Shap} characterises a law-invariance obstruction for
+compositions. Our loss criterion is the \emph{additive} excess of an
+honest statistical bound. We determine its exact value with observable
+histories and give the optimal allocation for every horizon.
+Upper bounds using state, model or optimisation information, such as
+those studied in \cite{GSC} and surveyed in \cite[Section~12]{FR},
+have access to a different experiment.
+
+\section{The least upper bound from the loss law}
+Let $V_t$ be independent uniforms and let
+$Z=\prod_t w_t(V_t)$. Its quantile is nondecreasing and integrates
+to one. All weights may be unbounded.
+
+\begin{theorem}\label{prod}
+For every law $F$ on $[0,1]$,
+\begin{equation}\label{spectral}
+ \U(F)=\int_0^1 Q_F(v)Q_{\law(Z)}(v)\,dv .
+\end{equation}
+There is a loss attaining this value. The bound itself holds on any
+filtered probability space admitting the conditional laws.
+\end{theorem}
+\begin{proof}
+For bounded nonnegative $Y$ and nonnegative integrable $W$ the
+rearrangement inequality gives
+$\E YW\le\int_0^1 Q_Y Q_W$. Indeed integrate the upper bound
+$\min\{\PP(Y>s),\PP(W>t)\}$ on joint tail probabilities.
+A common uniform rank attains that bound. The same argument works
+conditionally. To obtain such a rank for $Y$ with conditional
+distribution function $G$, use
+$G(Y-)+J(G(Y)-G(Y-))$ with $J$ a fresh independent uniform.
+This randomises ties and is conditionally uniform.
+
+At step $t$ rank $X_t$ in this way, calling its rank $R_t$.
+Use independent auxiliary tie variables. The ranks are independent
+uniforms since each is uniform conditionally on the preceding history
+and preceding tie variables. Conditional rearrangement and successive
+conditioning give
+\[
+ \risk(f)=\E\left[X\prod_{t=1}^T w_t(R_t)\right].
+\]
+Ordinary rearrangement proves the upper bound. Conversely for
+\emph{any} conditionally uniform ranks adapted at the successive
+steps, conditional rearrangement bounds the corresponding weighted
+expectation from above by $\risk(f)$, provided the extra past does
+not change the conditional laws. We need only ranks from the
+coordinate filtration for this direction.
+
+Split the first coordinate into two independent uniforms by separating
+its odd and even binary digits, disregarding the null ambiguity.
+Use one as $V_1$ and the other to randomise ties in the rank of $Z$,
+taking $V_t=U_t$ for $t>1$. Set $X=Q_F(R)$ where $R$ is that
+randomised rank of $Z$. Then $\E XZ$ equals the right side of
+\eqref{spectral}, while the ranks $V_t$ give $\E XZ\le\risk(f)$.
+\end{proof}
+
+For expected shortfall the product has law $A^{-1}$ with probability
+$A$ and zero otherwise, recovering $\U(F)=\ES_A(F)$. In contrast,
+a mixture of expected shortfalls at each stage need not give the
+bound obtained by averaging the product levels in
+\cite[Proposition~4.2]{XS}. For example take at both stages
+$\rho=(\E+\ES_{1/2})/2$. The product takes values $1/4,3/4,9/4$
+with probabilities $1/4,1/2,1/4$. For a loss that is one with
+probability $1/2$ and zero otherwise, \eqref{spectral} gives $3/4$.
+The mixture of product-level bounds gives $7/8$. Sorting the
+products before pairing them with losses matters.
+
+\section{Why complete histories need not help}
+In the scalar experiment only independent losses with law $F$ are
+observed. Write $\PP_F^\circ$ for its probability, including any
+independent randomisation of a statistic. The next lemma allows
+one to discard all history labels without increasing worst-case
+excess. A filtration-preserving automorphism below is an invertible
+measure-preserving map modulo null sets that maps each prefix
+sigma-field onto itself.
+
+\begin{lemma}\label{mix}
+For every $n,M\ge1$ and Borel loss $f$ with law $F$ there is a
+random filtration-preserving automorphism $S$ for which
+$\risk(f\circ S)=\risk(f)$ for every realisation, and the mixture
+law of $(U^i,f(SU^i))_{i=1}^n$ has total variation distance at most
+$n(n-1)/M$ from the law of independent histories paired with
+independent labels of law $F$. One common $S$ is used for the sample.
+\end{lemma}
+\begin{proof}
+Partition the first coordinate into $M$ equal half-open cells.
+Permute the cells uniformly. Within each source cell rotate its
+rescaled first coordinate modulo one by a uniform shift. Rotate
+each of the other coordinates modulo one by a separate uniform shift
+chosen for that source cell. All shifts and the permutation are
+independent. For each fixed transformation the prefix maps are
+invertible and preserve product measure. Conditional laws therefore
+pull back under the prefix maps, so backward induction preserves
+the risk.
+
+With probability at least $1-\binom n2/M$ the observed first
+coordinates have distinct source cells. Given such a list of
+histories, the image cells are uniform without replacement.
+Their law differs from independent choices by at most $\binom n2/M$
+by the collision coupling. The remaining image coordinates and
+within-cell positions are independent uniforms from the shifts.
+Applying $f$ and averaging proves the claim.
+\end{proof}
+
+\begin{theorem}\label{reduce}
+Every honest path statistic $B$ gives a scalar statistic $b$ with
+\begin{align}
+ \PP_F^\circ\{b\ge\U(F)\}&\ge1-\delta,\label{ubconf}\\
+ \sup_{\law(f(U))=F}\PP_f\{B-\risk(f)>r\}
+ &\ge\PP_F^\circ\{b-\low(F)>r\},\qquad r\in\R.\label{tail}
+\end{align}
+Conversely every scalar statistic satisfying \eqref{ubconf} is
+honest when applied to the observed losses and then \eqref{tail}
+holds with equality. The same statistic works for all $F,r$.
+\end{theorem}
+\begin{proof}
+Generate independent fictitious histories and feed them to $B$
+with the scalar observations. This defines $b$ without knowing
+$F$. For any fixed $f$, honesty holds for every $f\circ S$ in
+Lemma~\ref{mix}. Average and let $M\to\infty$ to get
+$\PP_F^\circ\{b\ge\risk(f)\}\ge1-\delta$. Take an upper extremiser.
+The same mixture argument bounds the left side of \eqref{tail}
+below by $\PP_F^\circ\{b>r+\risk(f)\}$ for each $f$. Let the risks
+decrease to their infimum. The strict inequality makes the limit
+valid even in the presence of atoms. For a scalar rule evaluated
+on actual losses the law is the same for all such $f$. This gives
+both the converse and equality.
+\end{proof}
+
+In particular the minimax problems coincide at every sample size
+for any upper-tail excess threshold. This statement allows an
+adversarial policy to depend on $n$. It does not imply impossibility
+of pointwise consistent estimation for a fixed policy.
+
+\subsection{A computable bound}
+Let $\widehat F_n$ be the empirical distribution, $w_*=Q_{\law(Z)}$
+and $d_n=\sqrt{\log(2/\delta_n)/(2n)}$ with $0<\delta_n\le\delta$.
+Write $Q_n$ for the empirical quantile extended by one above rank
+one. An honest bound is
+\begin{equation}\label{bound}
+ b_n=\int_0^1 Q_n(v+d_n)w_*(v)\,dv .
+\end{equation}
+Indeed, on the Dvoretzky--Kiefer--Wolfowitz event of probability
+at least $1-\delta_n$ \cite{Massart}, $\|\widehat F_n-F\|_\infty
+\le d_n$. Except at irrelevant endpoints,
+$Q_F(v)\le Q_n(v+d_n)\le Q_F(v+2d_n)$ with the same extension.
+Consequently
+\begin{equation}\label{width}
+ 0\le b_n-\U(F)\le \int_{(1-2d_n)^+}^1 w_*(v)\,dv .
+\end{equation}
+For the last inequality integrate the level sets of $Q_F$.
+Each shift adds an interval of length at most $2d_n$, whose
+weight is largest at the upper end. Taking, for example,
+$\delta_n=\delta/(n+1)^2$ makes the right side vanish for fixed
+weights. For a finite list of validation rounds one may instead
+allocate error probabilities summing to $\delta$, using fresh
+paths conditionally on each fitted policy. A union bound is valid
+even if the stopping round is data dependent.
+
+\section{The least risk of a default event}
+We now specialise to expected shortfall. For a binary loss $X$
+with $\PP(X=1)=p$, the upper endpoint is $\min(p/A,1)$.
+Define $L_a(p)$ to be the lower endpoint in \eqref{endpoints}
+for this same binary law. A rare loss can be spread across dates
+by declaring it whenever at least one of several independent
+triggers fires.
+
+\begin{theorem}\label{binary}
+For $0\le p\le1$,
+\begin{equation}\label{binaryformula}
+ 1-L_a(p)=
+ \max_{\substack{0\le q_i\le1\\\prod_i(1-q_i)=1-p}}
+                    \prod_i(1-q_i/a_i)^+ .
+\end{equation}
+A union of independent triggers $\{U_i<q_i\}$ attains the minimum.
+The function $L_a$ is continuous, nondecreasing and concave.
+\end{theorem}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=3.05cm,y=3.05cm,font=\small]
+\foreach \z in {0,1.75}{
+\begin{scope}[shift={(\z,0)}]
+\ifdim\z pt=0pt
+\fill[sea!21](0,0)rectangle(.5,.5);
+\draw[thick,sea](0,.5)--(.5,.5)--(.5,0);
+\node at (.5,-.22){intersection};
+\else
+\fill[rust!20](0,0)rectangle(.133975,1);
+\fill[rust!20](.133975,0)rectangle(1,.133975);
+\draw[thick,dashed,rust](.133975,1)--(.133975,.133975)--(1,.133975);
+\node at (.5,-.22){union};
+\fi
+\draw(0,0)rectangle(1,1);
+\draw[->](0,0)--(1.13,0)node[right]{$U_1$};
+\draw[->](0,0)--(0,1.12)node[above]{$U_2$};
+\node at (0,0)[below left]{$0$};
+\node at (1,0)[below]{$1$};
+\node at (0,1)[left]{$1$};
+\end{scope}}
+\end{tikzpicture}
+\caption{Two default events with probability $1/4$.
+For $a_1=a_2=1/2$, the left event has nested risk one.
+The right event has the smallest risk, $2\sqrt3-3$.
+Its two strips have width $1-\sqrt3/2$.}\label{fig:default}
+\end{figure}
+
+We first analyse the deterministic expression on the right of
+\eqref{binaryformula}. Write $S_a$ for that expression and
+$\ell_a=1-S_a$. If some $a_i=1$, then $S_a(p)=1-p$ by assigning
+the whole event to that coordinate and using
+$(1-q_i/a_i)^+\le1-q_i$. Suppose henceforth that $a_i<1$ and put
+$b_i=1-a_i$. When $1-p\le\prod b_i$ the value $S_a(p)$ is zero.
+In the remaining region set $t=-\log(1-p)$, $t_i=-\log(1-q_i)$.
+Then
+\begin{equation}\label{water}
+ -\log S_a(p)=\Phi(t)
+ =\min_{\substack{\sum t_i=t\\0\le t_i<-\log b_i}}
+ \sum_i\phi_i(t_i),\qquad
+ \phi_i(s)=-\log\frac{e^{-s}-b_i}{a_i}.
+\end{equation}
+The functions diverge at their finite upper endpoints, and satisfy
+\[
+ \phi_i'(s)=(1-b_i e^s)^{-1},\qquad
+ \phi_i''(s)=\phi_i'(s)(\phi_i'(s)-1).
+\]
+For $t>0$ the optimum equates the positive-coordinate derivatives
+to a common $\lambda$ and has $\phi_i'(0)\ge\lambda$ at zero
+coordinates. Equivalently choose $v=1-1/\lambda$ so that
+\begin{equation}\label{threshold}
+ t_i=\big(\log(v/b_i)\big)^+,\qquad \sum_i t_i=t .
+\end{equation}
+The left side of the sum is continuous and strictly increasing
+from zero to $\sum_i-\log b_i$ as $v$ increases from $\min b_i$
+to one. Sorting $b_i$ thus computes the solution.
+
+On an interval with $k$ positive coordinates,
+$\Phi'=\lambda$ and $\Phi''=\lambda(\lambda-1)/k$ by
+\eqref{threshold}. The derivative is continuous at changes of the
+active set. Since $\ell_a'(p)=e^{t-\Phi(t)}\Phi'(t)$, its derivative
+with respect to $t$ has the sign of
+$\Phi''-\Phi'(\Phi'-1)\le0$. The formula extends continuously to
+the saturation level and is constant after it. This proves all
+three shape properties for $\ell_a$.
+
+\begin{proof}[Proof of Theorem~\ref{binary}]
+The one-step formula is $\min(p/a_1,1)$. Assume the result for
+the remaining stages and let $L$ be their lower function.
+If $P$ is the conditional default probability after observing the
+first innovation, then $\E P=p$. By induction and monotonicity the
+nested risk is at least $\ES_{a_1}(L(P))$. Recall the identity
+\[
+ \ES_\alpha(Y)=\min_{0\le c\le1}
+       \left\{c+\alpha^{-1}\E(Y-c)^+\right\},\quad 0\le Y\le1.
+\]
+It follows by choosing a $(1-\alpha)$-quantile and splitting any
+atom there. For $c\ge L(p)$ the objective is at least
+$L(p)\ge\ell_a(p)$, by taking $q_1=0$ in the product defining $S_a(p)$.
+For $0\le c<L(p)$ take $z<p$ with $L(z)=c$. By concavity,
+\[
+ (L(u)-c)^+\ge\frac{1-c}{1-z}(u-z)^+.
+\]
+Consequently the objective is at least
+$c+(1-c)q_1/a_1$ with $q_1=(p-z)/(1-z)$. If $q_1>a_1$ this is
+at least one. Otherwise it equals
+$1-(1-q_1/a_1)S_{(a_2,\ldots,a_T)}(z)$, which is at least
+$\ell_a(p)$ because $(1-q_1)(1-z)=1-p$. This proves the lower
+bound including the extreme probabilities by continuity or directly.
+For the reverse bound take the union of the independent triggers.
+At each stage, either a trigger has occurred or the remaining risk
+is a fixed number. A trigger with probability $q$ transforms a
+remaining value $c$ into $c+(1-c)\min(q/\alpha,1)$.
+Iteration gives exactly the proposed product.
+\end{proof}
+
+\section{The sharp excess and its allocation}
+
+\begin{proposition}\label{excess}
+For any Borel loss $0\le X=f(U)\le1$,
+\[
+ 0\le\ES_A(X)-\risk(f)\le 1-L_a(A).
+\]
+The upper inequality is sharp for the union in
+Theorem~\ref{binary} with $p=A$.
+\end{proposition}
+\begin{proof}
+Take a top-$A$ event $D$, meaning a set of probability $A$
+on which $X$ attains its upper fraction of values, splitting a
+level set by atomlessness. Then $\E[X\ind_D]=A\ES_A(X)$.
+The nested functional is monotone and subadditive by the conditional
+versions of these properties at each step. Hence
+\[
+ \risk(\ind_D)\le \risk(f)+\risk((1-X)\ind_D)
+ \le \risk(f)+\ES_A((1-X)\ind_D)
+ =\risk(f)+1-\ES_A(X).
+\]
+The last equality uses the support probability at most $A$.
+Since $\risk(\ind_D)\ge L_a(A)$, the assertion follows.
+A binary minimiser at mass $A$ has $\ES_A=1$.
+\end{proof}
+
+\begin{proof}[Proof of the statistical assertions in Theorem~\ref{headline}]
+Apply \eqref{ubconf} to the binary law of mass $A$. In the scalar
+experiment $b=1$ with probability at least $1-\delta$. Now take the
+binary minimiser in Proposition~\ref{excess} and apply
+Lemma~\ref{mix} to the original path rule on its rearrangements.
+For $M$ large enough the mixture probability of reporting one is
+at least $1-\delta-\eta$. Some deterministic rearrangement has at
+least this probability, and every rearrangement has risk $L_a(A)$.
+For the converse combine \eqref{width} with
+Proposition~\ref{excess}. The additional width is at most
+$\min(2d_n/A,1)$ for the product spectrum.
+\end{proof}
+
+We next hold the upper envelope fixed, so every stage allocation
+under comparison gives the same static bound for every loss law.
+This has the interpretation of fixing the total tail probability
+used in the validation report. There is no assumption that a
+decision maker is indifferent between the allocations.
+
+\begin{lemma}\label{pair}
+Holding $\prod_i a_i$ fixed, replacing any two $a_i$ by their
+geometric mean can only decrease $S_a(p)$ for every $p$.
+\end{lemma}
+\begin{proof}
+Fix the other coordinates in the optimisation. It suffices to
+compare the two-coordinate maximum with
+$(1-q_1)(1-q_2)=u$ fixed. Write $a\le b$ for the two tail
+probabilities, $s=\sqrt{ab}$, $c=1-a$, $d=1-b$.
+The objective for $x=1-q_1$ is
+\[
+ \frac{(x-c)^+(u/x-d)^+}{ab},\qquad u\le x\le1 .
+\]
+The endpoints $u=0,1$ are immediate. For $0<u<1$ the maximum
+is zero if $u\le cd$. Otherwise, when $c,d>0$, maximise by
+minimising $dx+cu/x$ on the positive region. The maximiser is
+$\min(1,\sqrt{cu/d})$, giving
+\begin{equation}\label{two}
+ \begin{cases}
+ (\sqrt u-\sqrt{cd})^2/s^2,&cd<u\le d/c,\\
+ (u-d)/b,&u>d/c .
+ \end{cases}
+\end{equation}
+At $b=1$ use the second expression if $a<1$ and the value $u$
+if $a=b=1$.
+As $b$ increases from $s$ to one with $a=s^2/b$, the product
+$cd=1+s^2-a-b$ decreases and $d/c$ decreases. The first value
+in \eqref{two} thus increases on its range, and the second equals
+$1-(1-u)/b$, also increasing. The branches agree at the change
+and join the zero region continuously. This proves the assertion.
+\end{proof}
+
+\begin{proof}[Proof of the allocation formula]
+Average the largest and smallest log tail probabilities repeatedly.
+Their sum stays fixed and their sum of squared deviations decreases
+by half the squared range at each step. They therefore converge to
+the common mean. The maximum in \eqref{binaryformula} is continuous
+in the positive $a_i$ by compactness. Apply Lemma~\ref{pair} and
+then \eqref{threshold} at the equal allocation, where all optimal
+$q_i$ equal $1-(1-A)^{1/T}$ in the positive region. This proves
+\eqref{equal}, including $T=1$ and $A=1$ directly.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=9cm,y=8.3cm,font=\small]
+\draw[->](.24,.50)--(1.06,.50)node[right]{$a_1$};
+\draw[->](.25,.49)--(.25,.82)node[above]{excess};
+\foreach \k in {.25,.5,.75,1}{\draw(\k,.504)--(\k,.496)node[below]{$\k$};}
+\foreach \k in {.55,.65,.75}{\draw(.254,\k)--(.246,\k)node[left]{$\k$};}
+\draw[very thick,sea,domain=.25:.43425855,samples=30]plot(\x,{1-\x});
+\draw[very thick,sea,domain=.43425855:.5756939,samples=80]plot(\x,{4*(sqrt(.75)-sqrt((1-\x)*(1-.25/\x)))^2});
+\draw[very thick,sea,domain=.5756939:1,samples=80]plot(\x,{1-.25/\x});
+\draw[dashed,rust](.5,.50)--(.5,.536)--(.25,.536);
+\fill[rust](.5,.535898)circle(1.6pt);
+\draw(.5,.538)--(.5,.694)node[above]{$4-2\sqrt3$};
+\end{tikzpicture}
+\caption{The sharp excess for $a_1a_2=1/4$ from \eqref{two}.
+Concentrating the tail adjustment at a single date raises the
+worst excess from about $0.536$ to $0.75$.}
+\end{figure}
+
+\section{Implications for a validation report}
+For a portfolio that incurs a capped loss at a credit event,
+Figure~\ref{fig:default} gives two exact stress tests. In the first,
+both dates must carry adverse news. In the second, either of two
+rarer signals suffices. The default probability and the full loss
+law agree, yet the same committee rule yields risks $1$ and
+$2\sqrt3-3$. The lower bound with observed paths uses rearrangements
+of these events. If the two rectangles in the figure were known
+in advance, their geometry could of course be used.
+
+For nested expected shortfall, \eqref{bound} requires only sorting.
+With $d=\min(d_n,A)$, sum the largest fraction $A-d$ of the
+empirical losses, splitting the last observation fractionally.
+In units of empirical probability, add $d$ and divide by $A$.
+This is an upper confidence bound for the specified nested risk.
+Its excess has two distinguishable parts. More independent
+validation paths reduce the sampling term in \eqref{width}.
+The other part, bounded sharply by \eqref{gap}, can require
+conditional simulations, known state dynamics or regularity of the
+policy to reduce.
+
+There is also a direct finite-sample warning when $A$ is small.
+On the identically zero policy an honest path rule must report
+one with probability at least
+\[
+ \left(1-\frac{\delta}{(1-A)^n}\right)^+,\qquad 0<A<1.
+\]
+Indeed in the scalar experiment the upper endpoint for a binary
+loss of probability $A$ is one. Conditional on observing no losses
+the fictitious histories have exactly their distribution under the
+zero policy. Apply \eqref{ubconf} and use the probability $(1-A)^n$
+of this conditioning event. Thus for common tail probability
+$a<1$ even ruling out a report of one with high confidence can
+require a sample size of order at least $a^{-T}$.
+
+\begin{thebibliography}{99}
+\bibitem{Acerbi} C. Acerbi, Spectral measures of risk: A coherent
+representation of subjective risk aversion, \emph{J. Bank. Finance}
+\textbf{26} (2002), 1505--1518.
+\bibitem{FR} C. F\"ullner and S. Rebennack, Stochastic dual dynamic
+programming and its variants: A review, \emph{SIAM Rev.}
+\textbf{67} (2025), 415--539.
+\href{https://doi.org/10.1137/23M1575093}{doi:10.1137/23M1575093}.
+\bibitem{GSC} V. Guigues, A. Shapiro and Y. Cheng,
+Risk-averse stochastic optimal control: An efficiently computable
+statistical upper bound, \emph{Oper. Res. Lett.}
+\textbf{51} (2023), 393--400.
+\bibitem{IPS} D. A. Iancu, M. Petrik and D. Subramanian,
+Tight approximations of dynamic risk measures,
+\emph{Math. Oper. Res.} \textbf{40} (2015), 655--682.
+\bibitem{Massart} P. Massart, The tight constant in the
+Dvoretzky--Kiefer--Wolfowitz inequality, \emph{Ann. Probab.}
+\textbf{18} (1990), 1269--1283.
+\bibitem{Shap} A. Shapiro, Time consistency of dynamic risk measures,
+\emph{Oper. Res. Lett.} \textbf{40} (2012), 436--439.
+\bibitem{XS} L. Xin and A. Shapiro, Bounds for nested law invariant
+coherent risk measures, \emph{Oper. Res. Lett.}
+\textbf{40} (2012), 431--435.
+\end{thebibliography}
+\end{document}
